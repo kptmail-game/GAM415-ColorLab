@@ -44,8 +44,11 @@ void ATerrainLabPawn::BeginPlay()
  Super::BeginPlay();
  for(TActorIterator<AProceduralTerrain> It(GetWorld());It;++It)
   if(It->Exercise==EMeshExercise::Terrain){Terrain=*It;break;}
- SetActorLocation(FVector(-350,1400,450));
- if(Controller)Controller->SetControlRotation(FRotator(-18,0,0));
+ if(bUseTerrainLabStart)
+ {
+  SetActorLocation(FVector(-350,1400,450));
+  if(Controller)Controller->SetControlRotation(FRotator(-18,0,0));
+ }
 }
 void ATerrainLabPawn::SetupPlayerInputComponent(UInputComponent* Input)
 {

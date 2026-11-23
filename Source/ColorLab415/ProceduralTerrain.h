@@ -24,6 +24,8 @@ public:
  UPROPERTY(EditAnywhere,Category="Generation",meta=(ClampMin="0")) float Height=240;
  UPROPERTY(EditAnywhere,Category="Generation",meta=(ClampMin="0.001")) float NoiseScale=.075f;
  UPROPERTY(EditAnywhere,Category="Generation") FVector2D NoiseOffset=FVector2D(12.4,8.7);
+ // Optional fixed perimeter joins a sculpting bed to its surrounding walkway.
+ UPROPERTY(EditAnywhere,Category="Generation",meta=(ClampMin="0")) float EdgeBlendDistance=0;
  UPROPERTY(EditAnywhere,Category="Generation") TObjectPtr<UMaterialInterface> SurfaceMaterial;
  UPROPERTY(EditAnywhere,Category="Generation") TObjectPtr<UStaticMesh> SourceCube;
  UPROPERTY(EditAnywhere,Category="Brush",meta=(ClampMin="1")) float Radius=270;

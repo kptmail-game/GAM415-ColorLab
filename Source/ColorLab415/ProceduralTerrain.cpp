@@ -43,7 +43,9 @@ void AProceduralTerrain::Rebuild()
   // Shared indexed grid: one vertex per intersection, not six copies per cell.
   for(int32 X=0;X<=XSize;++X)for(int32 Y=0;Y<=YSize;++Y)
   {
-   const float Z=FMath::PerlinNoise2D(FVector2D(X,Y)*NoiseScale+NoiseOffset)*Height;
+   const float Edge=FMath::Min(FMath::Min(X,XSize-X),FMath::Min(Y,YSize-Y))*CellSize;
+   const float Blend=EdgeBlendDistance>0?FMath::SmoothStep(0.f,EdgeBlendDistance,Edge):1.f;
+   const float Z=FMath::PerlinNoise2D(FVector2D(X,Y)*NoiseScale+NoiseOffset)*Height*Blend;
    Vertices.Add(FVector(X*CellSize,Y*CellSize,Z));UVs.Add(FVector2D(X/8.f,Y/8.f));
   }
   for(int32 X=0;X<XSize;++X)for(int32 Y=0;Y<YSize;++Y)
@@ -80,7 +82,9 @@ bool AProceduralTerrain::AlterAt(const FVector& WorldPoint,float Direction)
   if(Distance<SafeRadius)
   {
    // Smooth radial falloff; limit elevation to keep repeated edits bounded.
-   const float Weight=FMath::Square(1.f-Distance/SafeRadius);
+   const float Edge=FMath::Min(FMath::Min(float(V.X),XSize*CellSize-float(V.X)),FMath::Min(float(V.Y),YSize*CellSize-float(V.Y)));
+   const float Blend=EdgeBlendDistance>0?FMath::SmoothStep(0.f,EdgeBlendDistance,Edge):1.f;
+   const float Weight=FMath::Square(1.f-Distance/SafeRadius)*Blend;
    V.Z=FMath::Clamp(V.Z+Direction*FMath::Max(1.f,Depth)*Weight,-900.f,900.f);++Changed;
   }
  }

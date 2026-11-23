@@ -23,9 +23,12 @@ public:
  FString LastAction=TEXT("Left click fires a digging projectile");
  int32 ShotsFired=0;
  void ResetTerrain();
+ void FireWeapon(float Direction);
+protected:
+ // Portal level uses its placed PlayerStart instead of the legacy terrain platform.
+ bool bUseTerrainLabStart=true;
 private:
  void Forward(float Value); void Right(float Value);
- void FireWeapon(float Direction);
  void Dig(){FireWeapon(-1.f);} void Raise(){FireWeapon(1.f);}
  void ToggleDemo();
  bool bDemo=false;
