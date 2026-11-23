@@ -1,8 +1,22 @@
-# ColorLab415 — GAM 415 Week 4
+# ColorLab415 — GAM 415 Week 5
+
+## Relay Station portal level
+
+Open `ColorLab415.uproject` in Unreal Engine 5.8. The default map is `/Game/Week5/L_RelayStation`. Press Play to start in the blue relay room. Walk into the blue gate to reach the orange room; the exit turns the player toward that room. Turn around and walk through the orange gate to return. Walk through the marked doorway on the orange room's east side to enter the separate sculpting courtyard.
+
+WASD moves, mouse aims, Space jumps, left click fires digging rounds, right click fires raising rounds, R resets terrain, and T switches both portal targets between 1024 and 2048 pixels square. The courtyard soil has a fixed perimeter that meets the surrounding walkway, with retaining sides below ground and no solid floor intersecting the deformable surface. Its 28 x 28 grid contains 841 vertices and 1,568 triangles. Earlier maps and features remain available.
+
+`PortalGate` owns a display mesh, overlap box, scene capture, independent render target, and dynamic material. Each frame, source-local camera position and rotation are rotated 180 degrees and transformed into the linked portal's space. This preserves distance and perspective across differently oriented gates. The capture uses the player's field of view and viewport aspect; the unlit material samples the render target with viewport UVs. Global clip planes remove geometry behind the destination. Portal displays are excluded from captures to prevent recursive feedback.
+
+On player overlap, the linked exit location and forward direction determine the destination and controller rotation. A short cooldown on both gates and an offset outside the exit volume prevent immediate return overlaps. The level uses normal ground-based character movement and a separate courtyard for the previous projectile-driven terrain exercise.
+
+Validation on November 23, 2026: Development Editor build passed; opt-in `-game -PortalSmokeTest` verified reciprocal links, independent targets, outbound and return overlap teleportation, exit-facing rotation, no bounce, and 2048 x 2048 targets. It fired real muzzle-spawned dig and raise projectiles into the courtyard terrain and verified both edits and reset. Rendered near/far views confirmed destination visibility and perspective. Unreal manages scene-capture passes, texture resources, and materials through its rendering APIs; the project does not issue direct graphics-driver calls.
+
+Asset generation order: `Tools/build_week5_assets.py` creates the base level; `Tools/finish_week5_lighting.py` applies textured gray panels and dynamic lights; `Tools/build_sculpting_courtyard.py` builds the final courtyard and soil material. Generated build files, test screenshots, and recordings are excluded from version control.
 
 ## Week 4 procedural terrain revision
 
-Open `ColorLab415.uproject` in Unreal Engine 5.8. The default map is `/Game/Week4/L_TerrainLab`. Press Play for the first-person rifle character. WASD moves, mouse aims, left click fires a digging round, right click fires a raising round, R resets, and F toggles repeat firing. Space jumps.
+Open `/Game/Week4/L_TerrainLab` to revisit the terrain assignment. Press Play for the first-person rifle character. WASD moves, mouse aims, left click fires a digging round, right click fires a raising round, R resets, and F toggles repeat firing. Space jumps.
 
 The November 17 revision addresses instructor feedback: a visible rifle spawns the existing ColorProjectile actor from its muzzle. The camera visibility ray only selects the aim point. Terrain deformation occurs exclusively in ColorProjectile::OnHit after physical projectile collision, using Hit.ImpactPoint. Missed rounds do not edit terrain. Reset destroys in-flight owned rounds before rebuilding the original surface. Earlier projectile color, decal, and Niagara effects remain intact.
 
