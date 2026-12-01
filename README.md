@@ -1,4 +1,18 @@
-# ColorLab415 — GAM 415 Week 5
+# ColorLab415 — GAM 415 Final Project Part A
+
+## Final gallery (Week 6)
+
+Open `ColorLab415.uproject` with Unreal Engine 5.8. The default editor and game map is `/Game/Week6/L_FinalGallery`. This preserves the Week 5 relay rooms and grounded sculpting courtyard, and adds a paint-impact range and animated landmarks visible through both portals. Turn around at the starting location to shoot the three paint panels. Walk into the blue gate to reach the orange room, then use the courtyard doorway for terrain sculpting.
+
+Every shot uses the existing C++ projectile mesh and an independent dynamic material. Physical impacts create a randomly selected splat decal and a Niagara paint burst with the same stored color. The terrain exposes XSize/YSize and Perlin settings in the editor. The player's aiming ray selects the target; the traveling rifle projectile must collide before its impact changes nearby vertex Z values and refreshes mesh normals and collision.
+
+### Portal feedback and verification
+
+`Source/ColorLab415/PortalGate.cpp` contains the scene-capture implementation: the constructor creates `DestinationCapture`; `BeginPlay` creates a unique render target and binds `PortalView`; `Tick` maps camera position and rotation into the linked exit, matches projection, sets the destination clip plane, and calls `CaptureScene`. Press T to switch 1024/2048 resolution. This implementation already existed in the Week 5 submission. Week 6 adds a rotating, bobbing world-space beacon to make the live feed apparent even when the viewer stands still. It does not replace the capture with an animated texture.
+
+The opt-in `-game -PortalSmokeTest` exports two render-target images from a stationary camera, then moves the player sideways by 120 units and checks the corresponding destination-camera translation. Inspect the rendered images as well as the log; a valid texture pointer does not prove a live feed. The same test verifies both overlap teleports, exit-facing rotation, no bounce, resolution changes, real rifle digging/raising, and terrain reset. The portal is a viewpoint transformation, not a mirror. Projectile teleportation is not implemented; only player teleportation is required by the assignment.
+
+Final gallery additions can be built using `Tools/build_week6_final.py` after the Week 5 assets exist. The saved map is included in the repository, so running generation scripts is not needed to open the project.
 
 ## Relay Station portal level
 

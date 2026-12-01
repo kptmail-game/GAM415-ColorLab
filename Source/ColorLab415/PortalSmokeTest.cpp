@@ -40,8 +40,33 @@ void RunPortalSmokeTest(UWorld* World)
     FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots/Week5-near.png"),false,false);
     UKismetRenderingLibrary::ExportRenderTarget(World,A->RenderTarget,FPaths::ProjectSavedDir()/TEXT("Screenshots"),TEXT("Week5-capture.png"));
     UE_LOG(LogTemp,Display,TEXT("PORTAL_TEST capture=%s rotation=%s"),*A->Capture->GetComponentLocation().ToString(),*A->Capture->GetComponentRotation().ToString());
+    // Two actual GPU target exports with an unmoving camera prove that the world
+    // animation reaches the texture; a non-null texture pointer alone cannot.
+    UKismetRenderingLibrary::ExportRenderTarget(World,A->RenderTarget,FPaths::ProjectSavedDir()/TEXT("Screenshots"),TEXT("Week6-live-before.png"));
+    FTimerHandle Live;
+    World->GetTimerManager().SetTimer(Live,[World,A]()
+    {
+     UKismetRenderingLibrary::ExportRenderTarget(World,A->RenderTarget,FPaths::ProjectSavedDir()/TEXT("Screenshots"),TEXT("Week6-live-after.png"));
+     FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots/Week6-live-view.png"),false,false);
+    },.7f,false);
    },1.f,false);
   },1.f,false);
+  FTimerHandle Sideways;
+  World->GetTimerManager().SetTimer(Sideways,[World,Pawn,PC,A,B]()
+  {
+   const FVector OldCapture=A->Capture->GetComponentLocation();
+   const FVector Offset=A->GetActorRightVector()*120;
+   Pawn->SetActorLocation(Pawn->GetActorLocation()+Offset,false);
+   PC->SetControlRotation((-A->GetActorForwardVector()).Rotation());
+   FTimerHandle Check;
+   World->GetTimerManager().SetTimer(Check,[World,A,B,OldCapture]()
+   {
+    const FVector ExpectedDelta=-B->GetActorRightVector()*120;
+    const FVector ActualDelta=A->Capture->GetComponentLocation()-OldCapture;
+    UE_LOG(LogTemp,Display,TEXT("PORTAL_TEST lateral_parallax=%d delta=%s"),(ActualDelta-ExpectedDelta).Size()<2,*ActualDelta.ToString());
+    FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir()/TEXT("Screenshots/Week6-sideways.png"),false,false);
+   },.5f,false);
+  },3.f,false);
   FTimerHandle Enter;
   World->GetTimerManager().SetTimer(Enter,[World,Pawn,PC,A,B]()
   {
@@ -92,7 +117,7 @@ void RunPortalSmokeTest(UWorld* World)
      },1.5f,false);
     },4.f,false);
    },1.5f,false);
-  },4.f,false);
+  },5.f,false);
  },4.f,false);
 }
 
